@@ -40,8 +40,9 @@ export async function GET(
     // Construct URL with query parameters
     const scrapeURL = `https://www.goodreads.com/author/list/${slug}?page=${page}&per_page=${limit}&sort=${sort}`;
 
-    const response = await fetchWithConfig(scrapeURL);
-    const htmlString = await response.text();
+  const response = await fetchWithConfig(scrapeURL);
+  const cacheHeader = response.cacheStatus ? response.cacheStatus : 'NONE';
+  const htmlString = await response.text();
     const $ = cheerio.load(htmlString);
 
     const title = $("div.mainContentFloat > h1").text();
@@ -82,7 +83,7 @@ export async function GET(
     ).attr("href");
     const lastScraped = new Date().toISOString();
 
-    return NextResponse.json({
+  return NextResponse.json({
       success: true,
       scrapedURL: scrapeURL,
       pagination: {
@@ -100,7 +101,7 @@ export async function GET(
         nextPage: nextPage,
         lastScraped: lastScraped,
       },
-    });
+  }, { headers: { 'X-Cache': cacheHeader } });
   } catch (error) {
     return NextResponse.json(
       {

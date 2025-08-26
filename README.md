@@ -188,3 +188,16 @@ If you find this project helpful, consider buying me a coffee:
 ## ⚠️ Disclaimer
 
 This API is not affiliated with or endorsed by Goodreads or Amazon. It is an independent project that scrapes publicly available data from Goodreads. Please use responsibly and in accordance with Goodreads' terms of service.
+
+## ⚙️ SQLite Response Cache
+
+This project includes an optional SQLite-backed response cache to reduce scraping frequency and improve performance.
+
+Environment variables:
+- `SQLITE_CACHE_PATH` — path to the sqlite file (default: `./data/cache.sqlite`).
+- `SQLITE_CACHE_TTL` — TTL for cached entries in seconds (default: 2592000 = 30 days).
+- `DISABLE_SQLITE_CACHE_PRUNE` — if set, disables the hourly background prune task.
+
+Behavior:
+- Responses for GET requests are cached by full request URL.
+- The cache is best-effort: failures to open or write the database will be ignored and requests will continue to fetch live data.

@@ -18,8 +18,9 @@ export async function GET(req: NextRequest,   { params }: { params: { slug: stri
     const scrapeURL = `https://www.goodreads.com/book/show/${slug}`;
 
 
-    const response = await fetchWithConfig(scrapeURL);
-    const htmlString = await response.text();
+  const response = await fetchWithConfig(scrapeURL);
+  const cacheHeader = response.cacheStatus ? response.cacheStatus : 'NONE';
+  const htmlString = await response.text();
     const $ = cheerio.load(htmlString);
 
     const cover = $(".ResponsiveImage").attr("src");
@@ -175,7 +176,7 @@ export async function GET(req: NextRequest,   { params }: { params: { slug: stri
     ).attr("href");
     const lastScraped = new Date().toISOString();
 
-    return NextResponse.json({
+  return NextResponse.json({
       success: true,
       scrapedURL: scrapeURL,
       book: {
@@ -201,7 +202,7 @@ export async function GET(req: NextRequest,   { params }: { params: { slug: stri
         questionsURL,
         lastScraped,
       }
-    });
+    }, { headers: { 'X-Cache': cacheHeader } });
 
   } catch (error) {
     return NextResponse.json({
